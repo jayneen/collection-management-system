@@ -12,6 +12,24 @@ $(function () {
     document.title = cfg.singular + ' Details';
     $('#detailTitle').text(cfg.singular + ' Details');
     $('#backLink').attr('href', `list.html?type=${type}`).text(`Back to All ${cfg.title}`);
+    $('#editBtn').attr('href', `update.html?type=${type}&uid=${encodeURIComponent(uid)}`);
+
+    let recordName = '';   // filled in once the record loads
+
+    $('#deleteBtn').on('click', function () {
+        $('#modalMessage').text(`Are you sure you want to delete ${recordName || 'this record'}?`);
+        $('#delModal').modal('show');
+    });
+
+    $(document).on('click', '#confirmDel', function () {
+        $.ajax({ url: `${cfg.endpoint}/${encodeURIComponent(uid)}`, method: 'DELETE' })
+            .done(() => { location.href = `list.html?type=${type}`; })
+            .fail(xhr => {
+                $('#delModal').modal('hide');
+                $('#detailMsg').empty().append(
+                    $('<div class="alert alert-warning">').text(xhr.responseJSON?.Error || 'Delete failed'));
+            });
+    });
 
     $.getJSON(`${cfg.endpoint}/${encodeURIComponent(uid)}`)
         .done(function (data) {

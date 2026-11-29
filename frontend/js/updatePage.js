@@ -12,7 +12,7 @@ $(function () {
     const label = cfg.singular || cfg.title;
     document.title = `Update ${label}`;
     $('#pageTitle').text(`Update ${label} Record`);
-    $('#backLink').attr('href', `list.html?type=${type}`).text(`Back to All ${cfg.title}`);
+    $('#backLink').attr('href', `detail.html?type=${type}&uid=${encodeURIComponent(uid)}`).text(`Back to ${cfg.title} Entry`);
 
     // Build the form from the config
     const optionLoads = [];

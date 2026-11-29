@@ -4,7 +4,9 @@ body {
   margin: 0 auto;
 }
 
-body:not(.components-loaded) { visibility: hidden; }
+body:not(.components-loaded) {
+  visibility: hidden;
+}
 
 table {
   width: 100%;
@@ -22,4 +24,8 @@ th {
 
 .add-more-toggle {
   margin-left: 20px;
+}
+
+.clickable-row {
+  cursor: pointer;
 }
