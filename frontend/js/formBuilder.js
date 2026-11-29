@@ -56,6 +56,12 @@ function buildField(f) {
         addRow();
         $group.append($rows, makeDatalist(listId, f.optionsUrl));
 
+    } else if (f.type === 'checkbox') {
+        $group.attr('class', 'form-check mb-3').empty().append(
+            $('<input type="checkbox" class="form-check-input">').attr({ id, name: f.name }),
+            $('<label class="form-check-label">').attr('for', id).text(f.label)
+        );
+
     } else {   // text, number, date
         const $input = $('<input class="form-control">')
             .attr({ type: f.type, id, name: f.name, placeholder: f.placeholder || '' });
@@ -70,6 +76,7 @@ function buildField(f) {
 
 function readField(f) {
     const $el = $('#f_' + f.name);
+    if (f.type === 'checkbox') return $el.is(':checked') ? 1 : 0;
     if (f.type === 'multi') {
         return $el.find('input[type=text]')
             .map(function () { return this.value.trim(); }).get()

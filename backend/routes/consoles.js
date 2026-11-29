@@ -99,11 +99,11 @@ router.get('/:uid', (request, response) => {
  * @apiSuccess {String} Success Message.
  */
 router.post('/', (req, res) => {
-    const { modelName, notes, condition, sealOrCIB, region } = req.body;
+    const { modelName, notes, condition, sealOrCIB, region, isModded } = req.body;
 
     // Build the insert dynamically
-    const columns = ['ModelName', '\`Condition\`', 'Region'];
-    const values = [modelName, condition, region];
+    const columns = ['ModelName', '\`Condition\`', 'Region', 'isModded'];
+    const values = [modelName, condition, region, Number(isModded) === 1 ? 1 : 0]; // Convert boolean to integer for database
 
     if (notes && notes.trim() !== '') {
         columns.push('Notes');
@@ -199,16 +199,16 @@ router.post('/consolemodels', (req, res) => {
  * @apiError {String} Error Message.
  */
 router.put('/', (request, response) => {
-    const { uid, condition, sealOrCIB, notes } = request.body;
+    const { uid, condition, sealOrCIB, notes, isModded } = request.body;
     if (!uid) {
         return response.status(400).json({ Error: "UID is required for update." });
     }
     const sqlQuery = `
         UPDATE Consoles 
-        SET \`Condition\` = ?, SealOrCIB = ?, Notes = ?
+        SET \`Condition\` = ?, SealOrCIB = ?, Notes = ?, isModded = ?
         WHERE UID = ?;
     `;
-    const values = [condition, sealOrCIB, notes, uid];
+    const values = [condition, sealOrCIB, notes, Number(isModded) === 1 ? 1 : 0, uid];
     dbConnection.query(sqlQuery, values, (err, result) => {
         if (err) {
             console.error("SQL Error:", err);

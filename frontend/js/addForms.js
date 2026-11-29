@@ -40,7 +40,8 @@ const ADD_FORMS = {
             { name: 'modelName', label: 'Console Model', type: 'select', optionsUrl: '/options/consoles' },
             { name: 'region', label: 'Region', type: 'text', suggestions: '/options/regions', placeholder: 'Enter a region' },
             { name: 'condition', label: 'Condition', type: 'select', optionsUrl: '/options/conditions' },
-            { name: 'sealOrCIB', label: 'Seal or CIB', type: 'select', optionsUrl: '/options/sealorcibs' }
+            { name: 'sealOrCIB', label: 'Seal or CIB', type: 'select', optionsUrl: '/options/sealorcibs' },
+            { name: 'isModded', label: 'Modded', type: 'checkbox' }
         ]
     },
     consoleModel: {
