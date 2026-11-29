@@ -56,10 +56,6 @@ $(function () {
         });
     });
 
-    function show(kind, msg) {
-        $('#update-msg').empty().append($('<div class="alert">').addClass('alert-' + kind).text(msg));
-    }
-
     $('#update-form').on('submit', function (e) {
         e.preventDefault();
         const body = { uid };
@@ -69,7 +65,9 @@ $(function () {
         });
 
         $.ajax({ url: cfg.endpoint, method: 'PUT', contentType: 'application/json', data: JSON.stringify(body) })
-            .done(() => show('info', `Record for ${$('#recordName').text()} has been successfully updated.`))
+            .done(() => {
+                location.href = `detail.html?type=${type}&uid=${encodeURIComponent(uid)}&saved=1`;
+            })
             .fail(xhr => show('danger', 'Error occurred: ' + (xhr.responseJSON?.Error || 'Could not reach the server')));
     });
 });

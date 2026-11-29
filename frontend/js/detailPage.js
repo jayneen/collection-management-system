@@ -4,6 +4,7 @@ $(function () {
     const uid = params.get('uid');
     const cfg = ENTITIES[type];
 
+
     if (!cfg || !uid) {
         $('#detailMsg').text('Missing or unknown type or uid.');
         return;
@@ -16,8 +17,14 @@ $(function () {
 
     let recordName = '';   // filled in once the record loads
 
+    if (params.get('saved')) {
+        $('#detailMsg').empty().append(
+            $('<div class="alert alert-info">').text(`Record has been successfully updated.`)
+        );
+        history.replaceState(null, '', location.href.replace('&saved=1', ''));   // a refresh won't show it again
+    }
+
     $('#deleteBtn').on('click', function () {
-        $('#modalMessage').text(`Are you sure you want to delete ${recordName || 'this record'}?`);
         $('#delModal').modal('show');
     });
 

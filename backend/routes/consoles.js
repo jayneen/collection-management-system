@@ -61,7 +61,8 @@ router.get('/:uid', (request, response) => {
     Console_Has_a_Peripheral.PeripheralName,
     Consoles.\`Condition\`,
     Consoles.SealOrCIB,
-    Consoles.Notes
+    Consoles.Notes,
+    Consoles.isModded
   FROM Consoles
   LEFT JOIN Console_Has_a_Peripheral ON Consoles.ModelName = Console_Has_a_Peripheral.ModelName
   WHERE Consoles.UID = ?
@@ -72,7 +73,8 @@ router.get('/:uid', (request, response) => {
     Console_Has_a_Peripheral.PeripheralName, 
     Consoles.\`Condition\`, 
     Consoles.SealOrCIB, 
-    Consoles.Notes;
+    Consoles.Notes,
+    Consoles.isModded;
 `;
 
     dbConnection.query(sqlQuery, [uid], (err, result) => {
