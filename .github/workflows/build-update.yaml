@@ -1,5 +1,4 @@
-
-name: Build Collection Manager Update
+name: Build Collection Management System Release
 
 on:
   release:
@@ -9,7 +8,7 @@ permissions:
   contents: write
 
 jobs:
-  build-update:
+  build:
     runs-on: windows-latest
 
     steps:
@@ -22,122 +21,21 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
+          cache: npm
 
-      - name: Install production dependencies
-        working-directory: backend
-        run: npm ci --omit=dev
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Prepare application package
+      - name: Set app version from the release tag
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path "update/application/backend"
-          New-Item -ItemType Directory -Force -Path "update/application/frontend"
-
-          # Copy backend, including the newly installed node_modules
-          Get-ChildItem -LiteralPath "backend" -Force |
-            Copy-Item -Destination "update/application/backend" -Recurse -Force
-
-          # Copy frontend
-          Get-ChildItem -LiteralPath "frontend" -Force |
-            Copy-Item -Destination "update/application/frontend" -Recurse -Force
-
-          # Create version information
           $Version = $env:GITHUB_REF_NAME.TrimStart("v")
-          $ReleaseDate = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd")
+          npm version $Version --no-git-tag-version --allow-same-version
 
-          @{
-            version = $Version
-            releaseDate = $ReleaseDate
-          } | ConvertTo-Json | Set-Content "update/application/version.json"
+      - name: Build portable app
+        run: npm run dist
 
-      - name: Download portable Node.js runtime
-        shell: pwsh
-        run: |
-          $NodeVersion = "v24.15.0"
-          $Archive = "node-$NodeVersion-win-x64.zip"
-          $Url = "https://nodejs.org/dist/$NodeVersion/$Archive"
-
-          Invoke-WebRequest -Uri $Url -OutFile $Archive
-
-          Expand-Archive -Path $Archive -DestinationPath "node-extracted"
-
-          New-Item -ItemType Directory -Force -Path "update/runtime/node"
-
-          Copy-Item `
-            "node-extracted/node-$NodeVersion-win-x64/node.exe" `
-            "update/runtime/node/node.exe"
-
-      
-      - name: Download portable MySQL runtime
-        shell: pwsh
-        run: |
-          $MySQLVersion = "8.4.13"
-          $Archive = "mysql-$MySQLVersion-winx64.zip"
-          $Url = "https://cdn.mysql.com/Downloads/MySQL-8.4/$Archive"
-
-          Write-Host "Downloading MySQL $MySQLVersion..."
-
-          Invoke-WebRequest -Uri $Url -OutFile $Archive
-
-          if ((Get-Item $Archive).Length -lt 100000000) {
-            throw "MySQL download appears incomplete or invalid."
-          }
-
-          Expand-Archive -Path $Archive -DestinationPath "mysql-extracted"
-
-          New-Item -ItemType Directory -Force -Path "update/runtime/mysql"
-
-          # Copy the complete MySQL distribution
-          Get-ChildItem -LiteralPath "mysql-extracted/mysql-$MySQLVersion-winx64" -Force |
-              Copy-Item -Destination "update/runtime/mysql" -Recurse -Force
-
-          # Remove debugging symbols and development files
-          $ExtensionsToRemove = @(
-              "*.pdb",
-              "*.lib",
-              "*.h",
-              "*.def",
-              "*.c"
-          )
-
-          foreach ($Extension in $ExtensionsToRemove) {
-              Get-ChildItem "update/runtime/mysql" -Recurse -File -Filter $Extension |
-                  Remove-Item -Force
-          }
-
-          Write-Host "MySQL runtime packaged successfully."
-
-
-      - name: Include database setup file
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path "update/database"
-
-          Copy-Item `
-            "game_collection.sql" `
-            "update/database/game_collection.sql"
-
-      
-      - name: Include application launchers
-        shell: pwsh
-        run: |
-          Copy-Item "Start Collection Manager.ps1" "update/"
-          Copy-Item "Start Collection Manager.bat" "update/"
-
-
-      - name: Create ZIP
-        shell: pwsh
-        run: |
-          Compress-Archive -Path `
-            "update/application", `
-            "update/runtime", `
-            "update/database", `
-            "update/Start Collection Manager.ps1", `
-            "update/Start Collection Manager.bat" `
-            -DestinationPath "CollectionManager-$env:GITHUB_REF_NAME.zip" `
-            -CompressionLevel Optimal
-
-      - name: Attach ZIP to release
+      - name: Attach to release
         uses: softprops/action-gh-release@v2
         with:
-          files: CollectionManager-*.zip
+          files: dist/CollectionManager-*.exe

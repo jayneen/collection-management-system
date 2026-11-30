@@ -1,8 +1,11 @@
 const { app, BrowserWindow } = require("electron");
 const path = require("path");
 
-// config.js opens the database when it's first required, so this has to come first
-process.env.DB_PATH ??= path.join(app.getPath("userData"), "game_collection.db");
+// keeps user data localized to the app folder
+const dataDir = process.env.PORTABLE_EXECUTABLE_DIR
+    ? path.join(process.env.PORTABLE_EXECUTABLE_DIR, "data")
+    : app.getPath("userData");
+process.env.DB_PATH ??= path.join(dataDir, "game_collection.db");
 
 const { startServer, stopServer } = require("./backend/index");
 

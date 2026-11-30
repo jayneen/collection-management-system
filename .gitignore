@@ -13,6 +13,7 @@ node_modules/
 # Database files
 *.db
 
-todo.txt
+# electron-builder output
+dist/
 
-portable-test
+todo.txt
