@@ -30,7 +30,7 @@
       "target": "portable"
     },
     "portable": {
-      "artifactName": "CollectionManager-${version}.exe"
+      "artifactName": "CollectionManagementSystem-${version}.exe"
     }
   },
   "electronmon": {

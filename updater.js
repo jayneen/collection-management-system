@@ -24,7 +24,7 @@ function newer(a, b) {
 
 async function check() {
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-        headers: { "User-Agent": "collection-manager", Accept: "application/vnd.github+json" }
+        headers: { "User-Agent": "collection-management-system", Accept: "application/vnd.github+json" }
     });
     if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
 
