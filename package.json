@@ -46,6 +46,7 @@
     "@electron/rebuild": "^4.2.1",
     "bootstrap": "^4.6.2",
     "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
     "electronmon": "^2.0.4"
   },
   "dependencies": {
