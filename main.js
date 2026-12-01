@@ -1,4 +1,9 @@
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, ipcMain } = require("electron");
+const updater = require("./updater");
+
+ipcMain.handle("update:check", () => updater.check());
+ipcMain.handle("update:install", () => updater.install());
+
 const path = require("path");
 
 // keeps user data localized to the app folder
@@ -17,7 +22,15 @@ async function createWindow() {
     server = await startServer(0);              // 0 = pick any free port
     const port = server.address().port;
 
-    const win = new BrowserWindow({ width: 1200, height: 800 });
+    const win = new BrowserWindow({
+        width: 1200,
+        height: 800,
+        webPreferences: {
+            preload: path.join(__dirname, "preload.js"),
+            contextIsolation: true,
+            nodeIntegration: false
+        }
+    });
     win.webContents.once("did-finish-load", () => {
         console.log(`App is running on http://127.0.0.1:${port}`);
     });

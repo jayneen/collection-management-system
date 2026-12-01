@@ -17,6 +17,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "updater.js",
       "backend/**/*",
       "frontend/**/*",
       "!backend/node_modules/**",
@@ -30,7 +31,7 @@
       "target": "portable"
     },
     "portable": {
-      "artifactName": "CollectionManagementSystem-${version}.exe"
+      "artifactName": "CollectionManagementSystem.exe"
     }
   },
   "electronmon": {

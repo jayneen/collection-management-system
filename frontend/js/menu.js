@@ -17,6 +17,9 @@ $(document).on('click', '#updateBtn', async function () {
         if (confirm(`Version ${info.version} is available. Install now? The app will restart and your data is kept.`)) {
             $msg.text('Downloading update...');
             await window.appApi.installUpdate();   // the app quits and relaunches itself
+        } else {
+            $msg.text('Update cancelled.');
+            setTimeout(() => $msg.text(''), 600);
         }
     } catch (err) {
         $msg.text('Update failed: ' + err.message);

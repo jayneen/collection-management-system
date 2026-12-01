@@ -40,18 +40,21 @@ async function check() {
 // Runs after the app exits: swap the exe, back up the database, relaunch.
 const SCRIPT = `
 param($New, $Target, $DataDir)
+$log = Join-Path $env:TEMP 'collection-update.log'
+"start New=$New Target=$Target" | Out-File $log
 $moved = $false
 for ($i = 0; $i -lt 60 -and -not $moved; $i++) {
     try { Move-Item -LiteralPath $New -Destination $Target -Force -ErrorAction Stop; $moved = $true }
-    catch { Start-Sleep -Seconds 1 }
+    catch { "attempt $i failed: $($_.Exception.Message)" | Out-File $log -Append; Start-Sleep -Seconds 1 }
 }
 if ($moved) {
     $db = Join-Path $DataDir 'game_collection.db'
     if (Test-Path $db) {
         $bk = Join-Path $DataDir 'backups'
         New-Item -ItemType Directory -Force -Path $bk | Out-Null
-        Copy-Item $db (Join-Path $bk ('game_collection-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.db'))
+        Copy-Item $db (Join-Path $bk 'game_collection-backup.db') -Force
     }
+    "moved, relaunching" | Out-File $log -Append
     Start-Process -FilePath $Target
 }
 `;
@@ -75,11 +78,20 @@ async function install() {
 
     const script = path.join(os.tmpdir(), "collection-update.ps1");
     fs.writeFileSync(script, SCRIPT);
-    spawn("powershell.exe",
-        ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, newExe, exePath, path.join(dir, "data")],
-        { detached: true, stdio: "ignore", windowsHide: true }).unref();
 
-    app.quit();
+    const q = s => `"${s}"`;   // quote paths so spaces don't split them
+    const child = spawn(
+        "cmd.exe",
+        ["/c", "start", '""', "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+            "-WindowStyle", "Hidden",
+            "-File", q(script), q(newExe), q(exePath), q(path.join(dir, "data"))],
+        { detached: true, stdio: "ignore", windowsVerbatimArguments: true, windowsHide: true }
+    );
+
+    child.on("spawn", () => {
+        child.unref();
+        app.quit();
+    });
 }
 
 module.exports = { check, install };
