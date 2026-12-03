@@ -97,7 +97,7 @@ async function install() {
         ["/c", "start", '""', "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
             "-WindowStyle", "Hidden", "-File", q(script),
             q(zip), q(appDir), q(path.basename(exePath)), String(process.pid)],
-        { detached: true, stdio: "ignore", windowsVerbatimArguments: true, windowsHide: true }
+        { stdio: "ignore", windowsVerbatimArguments: true, windowsHide: true }
     );
 
     child.on("spawn", () => { child.unref(); app.quit(); });
