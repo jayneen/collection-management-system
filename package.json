@@ -6,11 +6,14 @@
   "scripts": {
     "start": "electron .",
     "dev": "electronmon .",
-    "dist": "electron-builder --win --publish never"
+    "dist": "electron-builder --win dir --publish never"
   },
   "build": {
     "appId": "com.example.collectionmanagementsystem",
-    "productName": "Collection Management System",
+    "productName": "CollectionManagementSystem",
+    "win": {
+      "target": "dir"
+    },
     "directories": {
       "output": "dist"
     },
@@ -26,13 +29,7 @@
     ],
     "asarUnpack": [
       "**/node_modules/better-sqlite3/**"
-    ],
-    "win": {
-      "target": "portable"
-    },
-    "portable": {
-      "artifactName": "CollectionManagementSystem.exe"
-    }
+    ]
   },
   "electronmon": {
     "patterns": [

@@ -7,7 +7,7 @@ const { Readable } = require("stream");
 const { pipeline } = require("stream/promises");
 
 const REPO = "jayneen/collection-management-system";
-const ASSET = /^CollectionManagementSystem.*\.exe$/;
+const ASSET = /^CollectionManagementSystem.*\.zip$/;
 
 let latest = null;
 
@@ -39,59 +39,68 @@ async function check() {
 
 // Runs after the app exits: swap the exe, back up the database, relaunch.
 const SCRIPT = `
-param($New, $Target, $DataDir)
+param($Zip, $AppDir, $Exe, $AppPid)
+Set-Location $env:TEMP
 $log = Join-Path $env:TEMP 'collection-update.log'
-"start New=$New Target=$Target" | Out-File $log
-$moved = $false
-for ($i = 0; $i -lt 60 -and -not $moved; $i++) {
-    try { Move-Item -LiteralPath $New -Destination $Target -Force -ErrorAction Stop; $moved = $true }
-    catch { "attempt $i failed: $($_.Exception.Message)" | Out-File $log -Append; Start-Sleep -Seconds 1 }
+"start Zip=$Zip AppDir=$AppDir" | Out-File $log
+
+$stage = Join-Path $env:TEMP 'collection-update-stage'
+Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
+Expand-Archive -LiteralPath $Zip -DestinationPath $stage -Force
+$src = Join-Path $stage 'CollectionManagementSystem'
+
+Wait-Process -Id $AppPid -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 1
+
+$db = Join-Path $AppDir 'data\\game_collection.db'
+if (Test-Path $db) {
+    $bk = Join-Path $AppDir 'data\\backups'
+    New-Item -ItemType Directory -Force -Path $bk | Out-Null
+    Copy-Item $db (Join-Path $bk 'game_collection-backup.db') -Force
 }
-if ($moved) {
-    $db = Join-Path $DataDir 'game_collection.db'
-    if (Test-Path $db) {
-        $bk = Join-Path $DataDir 'backups'
-        New-Item -ItemType Directory -Force -Path $bk | Out-Null
-        Copy-Item $db (Join-Path $bk 'game_collection-backup.db') -Force
-    }
-    "moved, relaunching" | Out-File $log -Append
-    Start-Process -FilePath $Target
+
+$ok = $false
+for ($i = 0; $i -lt 30 -and -not $ok; $i++) {
+    robocopy $src $AppDir /E /XD data /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -lt 8) { $ok = $true } else { "attempt $i failed ($LASTEXITCODE)" | Out-File $log -Append; Start-Sleep -Seconds 1 }
+}
+if ($ok) {
+    "copied, relaunching" | Out-File $log -Append
+    Remove-Item $Zip, $stage -Recurse -Force -ErrorAction SilentlyContinue
+    Start-Process -FilePath (Join-Path $AppDir $Exe)
 }
 `;
 
 async function install() {
-    const exePath = process.env.PORTABLE_EXECUTABLE_FILE;   // set by the portable launcher
-    if (!exePath) throw new Error("Updating only works from the portable build.");
+    if (!app.isPackaged) throw new Error("Updating only works from the packaged app.");
     if (!latest) throw new Error("Check for updates first.");
 
-    const dir = path.dirname(exePath);
-    const newExe = path.join(dir, "CollectionManagementSystem-update.exe");
+    const exePath = process.execPath;
+    const appDir = path.dirname(exePath);
+    const zip = path.join(os.tmpdir(), "CollectionManagementSystem-update.zip");
 
     try {
         const res = await fetch(latest.url);
         if (!res.ok) throw new Error(`Download failed (${res.status})`);
-        await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(newExe));
+        await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(zip));
     } catch (err) {
-        fs.rmSync(newExe, { force: true });
+        fs.rmSync(zip, { force: true });
         throw err;
     }
 
     const script = path.join(os.tmpdir(), "collection-update.ps1");
     fs.writeFileSync(script, SCRIPT);
 
-    const q = s => `"${s}"`;   // quote paths so spaces don't split them
+    const q = s => `"${s}"`;
     const child = spawn(
         "cmd.exe",
         ["/c", "start", '""', "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-            "-WindowStyle", "Hidden",
-            "-File", q(script), q(newExe), q(exePath), q(path.join(dir, "data"))],
+            "-WindowStyle", "Hidden", "-File", q(script),
+            q(zip), q(appDir), q(path.basename(exePath)), String(process.pid)],
         { detached: true, stdio: "ignore", windowsVerbatimArguments: true, windowsHide: true }
     );
 
-    child.on("spawn", () => {
-        child.unref();
-        app.quit();
-    });
+    child.on("spawn", () => { child.unref(); app.quit(); });
 }
 
 module.exports = { check, install };

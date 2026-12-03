@@ -35,16 +35,14 @@ jobs:
       - name: Build portable app
         run: npm run dist
 
-      - name: Package folder for first-time installs
+      - name: Package app folder
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path package/CollectionManagementSystem | Out-Null
-          Copy-Item dist/CollectionManagementSystem.exe package/CollectionManagementSystem/
-          Compress-Archive -Path package/CollectionManagementSystem -DestinationPath dist/CollectionManagementSystem-portable.zip -Force
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Move-Item dist/win-unpacked package/CollectionManagementSystem
+          Compress-Archive -Path package/CollectionManagementSystem -DestinationPath dist/CollectionManagementSystem.zip -Force
 
       - name: Attach to release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            dist/CollectionManagementSystem.exe
-            dist/CollectionManagementSystem-portable.zip
+          files: dist/CollectionManagementSystem.zip

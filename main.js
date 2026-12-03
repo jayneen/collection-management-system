@@ -7,8 +7,8 @@ ipcMain.handle("update:install", () => updater.install());
 const path = require("path");
 
 // keeps user data localized to the app folder
-const dataDir = process.env.PORTABLE_EXECUTABLE_DIR
-    ? path.join(process.env.PORTABLE_EXECUTABLE_DIR, "data")
+const dataDir = app.isPackaged
+    ? path.join(path.dirname(process.execPath), "data")
     : app.getPath("userData");
 process.env.DB_PATH ??= path.join(dataDir, "game_collection.db");
 

@@ -12,6 +12,7 @@ $(document).on('click', '#updateBtn', async function () {
         const info = await window.appApi.checkForUpdates();
         if (!info.available) {
             $msg.text(`You're up to date (version ${info.current}).`);
+            setTimeout(() => $msg.text(''), 600);
             return;
         }
         if (confirm(`Version ${info.version} is available. Install now? The app will restart and your data is kept.`)) {
