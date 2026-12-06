@@ -1,25 +1,19 @@
 # collection-management-system
-This is a fullstack portable application for game collection management. It is designed to help keep track of a video game memorabilia collection and all adjacent items. While current iteration provides features like searching, editing, adding, and deleting records of physical copies of video games and consoles, the underlying database offers a wider range of relations that will be implemented in future versions.
+This is a fullstack portable application for game collection management. It is designed to help keep track of a video game memorabilia collection and all adjacent items. The current iteration provides features like searching, editing, adding, and deleting records of physical copies of video games and consoles.
 
 ### Running the Application
-To start the application download the zip from the latest release, extract the files, and run the .bat script. This repository packages the required MySQL and Node.js runtimes making the application fully self-contained and requiring no additional set up.
+To start the application download the zip from the latest release, extract, and run the .exe file. The application is fully self-contained, requires no additional set up, and runs fully offline. The data folder is created on first run and lives inside the extracted folder. The application also self-updates when prompted, checking for latest release, and installing it overwriting the old program files. Data files remain unchanged.
 
 ### Tech Stack
 - **Frontend:** HTML, CSS, Bootstrap, JavaScript, jQuery.
-- **Backend:** Node.js, Express, Electron.
+- **Backend:** Node.js, Express.
+- **Desktop:** Electron.
 - **Database:** SQLite.
 
 ## Development
 ### Prerequisites
 The following software is required to develop and run the application locally:
 - Node.js – Version 24.x (includes npm).
-
-### Environment Variables
-Create a `.env` file based on `.env.example`.
-
-| Variable | Description |
-|---|---|
-| `DB-USERNAME` | Database account username |
 
 ### Installation
 Clone and set up the repository:
@@ -28,13 +22,21 @@ git clone https://github.com/jayneen/collection-management-system.git
 cd repo
 npm install
 ```
-Configure the database connection using the project's environment variables and run the starting script:
+Running in development
 ```bash
-./start-app.ps1
+npm install
+npm start        # or: npm run dev
 ```
+Building the application
+```bash
+npm run dist
+```
+Releasing
+Publish a GitHub release with a tag like v1.2.0. The workflow builds the app, zips it, and attaches CollectionManagementSystem.zip, which the in-app updater downloads.
 
 ## Known Limitations
-The current version does not support live updates, in-application shut down, and full database modification, which will be implemented in future releases.
+- Does not support the modification of the entire database.
+- Requires a Windows environment to run.
 
 ## Credits
 ### Developers
@@ -43,8 +45,11 @@ The current version does not support live updates, in-application shut down, and
 
 ### Libraries and Frameworks
 - [Node.js](https://nodejs.org/) — JavaScript runtime for the backend.
+- [Electron](https://www.electronjs.org/) — Desktop shell that packages the app as a standalone Windows program.
 - [Express](https://expressjs.com/) — Web framework for handling API routes and serving the frontend.
+- [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) — Embedded SQLite database driver.
 - [jQuery](https://jquery.com/) — DOM manipulation, event handling, and AJAX requests.
 - [Bootstrap](https://getbootstrap.com/) — Responsive UI components and styling.
 - [Bootswatch](https://bootswatch.com/) — Bootstrap themes and visual styling.
-- [Nodemon](https://nodemon.io/) — Automatically restarts the backend during development.
+- [electron-builder](https://www.electron.build/) — Packages the app for distribution.
+- [electronmon](https://github.com/catdad/electronmon) — Automatically reloads the app during development.
