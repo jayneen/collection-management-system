@@ -1,7 +1,7 @@
 /**
  * configuration and fields for the different tables in the db
  * provides a list of entities and their properties
- **/
+ */
 
 const ENTITIES = {
     // properties of physical copies of games

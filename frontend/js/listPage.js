@@ -1,3 +1,7 @@
+/**
+ * database main list page initialization and search
+ */
+
 // runs once the DOM is ready
 $(function () {
     // uses URLSearchParams object to get the parameters from the current url
