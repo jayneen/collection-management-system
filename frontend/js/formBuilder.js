@@ -19,8 +19,9 @@ function buildField(f) {
     if (f.type === 'select') {
         const $select = $('<select class="form-control">').attr({ id, name: f.name })
             .append($('<option value="">').text('Select ' + f.label.toLowerCase()));
-        loadOptions(f.optionsUrl).then(items =>
+        const loaded = loadOptions(f.optionsUrl).then(items =>
             items.forEach(i => $select.append($('<option>').val(i).text(i))));
+        $group.data('ready', loaded);   // lets callers wait for the options
         $group.append($select);
 
     } else if (f.type === 'textarea') {
@@ -83,4 +84,10 @@ function readField(f) {
             .filter(Boolean);
     }
     return $el.val();
+}
+
+function writeField(f, value) {
+    const $el = $('#f_' + f.name);
+    if (f.type === 'checkbox') $el.prop('checked', !!Number(value));
+    else $el.val(value ?? '');
 }
