@@ -1,9 +1,10 @@
 $(function () {
-    const key = new URLSearchParams(location.search).get('form');
-    const cfg = ADD_FORMS[key];
+    const type = new URLSearchParams(location.search).get('type');
+    const cfg = ENTITIES[type]?.add;
 
     if (!cfg) {
-        $('#create-msg').text(`Unknown form: ${key}. Try: ${Object.keys(ADD_FORMS).join(', ')}`);
+        const addable = Object.keys(ENTITIES).filter(k => ENTITIES[k].add);
+        $('#create-msg').text(`Unknown type: ${type}. Try: ${addable.join(', ')}`);
         return;
     }
 
