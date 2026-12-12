@@ -192,16 +192,18 @@ router.post('/consolemodels', (req, res) => {
  * @apiName UpdateConsole
  * @apiGroup Consoles
  *
- * @apiBody {Number} uid UID of the console.
+ * @apiParam {Number} uid Console's unique ID.
  * @apiBody {String} condition New condition value.
  * @apiBody {String} sealOrCIB New seal/CIB value.
  * @apiBody {String} notes New notes value.
+ * @apiBody {Boolean} isModded New isModded value.
  *
  * @apiSuccess {String} Success Message.
  * @apiError {String} Error Message.
  */
-router.put('/', (request, response) => {
-    const { uid, condition, sealOrCIB, notes, isModded } = request.body;
+router.put('/:uid', (request, response) => {
+    const { uid } = request.params;
+    const { condition, sealOrCIB, notes, isModded } = request.body;
     if (!uid) {
         return response.status(400).json({ Error: "UID is required for update." });
     }

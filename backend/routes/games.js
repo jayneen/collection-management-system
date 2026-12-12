@@ -232,7 +232,7 @@ router.post('/gamenames', (req, res) => {
  * @apiName UpdateGame
  * @apiGroup Games
  *
- * @apiBody {Number} uid Game UID.
+ * @apiParam {Number} uid Game's unique ID.
  * @apiBody {String} condition Updated condition.
  * @apiBody {String} sealOrCIB Updated seal/CIB status.
  * @apiBody {String} notes Updated notes.
@@ -240,8 +240,9 @@ router.post('/gamenames', (req, res) => {
  * @apiSuccess {String} Success Message.
  * @apiError {String} Error Message.
  */
-router.put('/', (request, response) => {
-    const { uid, condition, sealOrCIB, notes } = request.body;
+router.put('/:uid', (request, response) => {
+    const { uid } = request.params;
+    const { condition, sealOrCIB, notes } = request.body;
     if (!uid) {
         return response.status(400).json({ Error: "UID is required for update." });
     }
