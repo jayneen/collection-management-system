@@ -1,6 +1,7 @@
 $(function () {
     const type = new URLSearchParams(location.search).get('type');
-    const cfg = ENTITIES[type]?.add;
+    const entity = ENTITIES[type];
+    const cfg = entity?.add;
 
     if (!cfg) {
         const addable = Object.keys(ENTITIES).filter(k => ENTITIES[k].add);
@@ -40,7 +41,11 @@ $(function () {
             contentType: 'application/json',
             data: JSON.stringify(data)
         })
-            .done(() => { show('success', cfg.success(name)); buildForm(); })
+            .done(() => {
+                show('success', 'A copy of ' + entity.singular + ' has been added.');
+                buildForm();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            })
             .fail(xhr => show('danger',
                 'Error occurred: ' + (xhr.responseJSON?.Error || 'Could not reach the server')));
     });

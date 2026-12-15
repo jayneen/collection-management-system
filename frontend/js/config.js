@@ -1,18 +1,18 @@
 /**
- * Single source of truth for the app's data definitions.
- *  1. FIELDS       every attribute defined once (label, response key, input control)
- *  2. ENTITY_DEFS  each table: its endpoint, and the fields used by its list, detail,
- *                  update and add views (any view can be left out)
- * ENTITIES (built at the bottom) is what the page scripts read.
+ * table and data field definitions
+ * returns ENTITIES, a map of entity types to their display and form definitions
  */
 
-// ---------- 1. Fields ----------
+// helper converter for condition/sealOrCIB display text
 const conditionText = r =>
     [r.Condition, r.SealOrCIB === 'Neither' ? '' : r.SealOrCIB].filter(Boolean).join(' ');
 
-// Every attribute is defined once. The object key is the form field name.
-//   label: display text   key: property name in the API response
-//   show:  custom display (default: r[key] ?? '')   input: form control settings
+// ---------- 1. Fields ----------
+// all attributes in the database with their display text and form type
+// label: display text   
+// key: property name in the API response
+// show: custom display
+// input: form control settings
 const FIELDS = {
     uid: { label: 'UID', key: 'UID' },
     gameName: { label: 'Game Name', key: 'GameName', input: { type: 'select', optionsUrl: '/options/gamenames' } },
@@ -47,21 +47,26 @@ function resolve(list) {
 const display = f => ({ label: f.label, value: f.show ?? (r => r[f.key] ?? '') });
 const formField = f => ({ name: f.id, label: f.label, ...f.input });
 
-// ---------- 2. Entities (one per table) ----------
+// ---------- 2. Entities ----------
+// defines the tables and all their fields
+// columns: fields to show in the table view
+// detail: fields to show on the detail page
+// update: modifiable fields in the update form
+// add: fields in add form
 const ENTITY_DEFS = {
-    games: {                                   // physical copies of games
+    games: {
+        // physical copies of games
         title: 'Games', singular: 'Game', endpoint: '/games', nameField: 'gameName',
         columns: ['uid', 'gameName', 'region', 'condition', 'notes'],
         detail: ['uid', 'gameName', 'rating', 'region', { id: 'modelName', label: 'Console Model' },
             'series', 'peripheral', { id: 'genre', label: 'Genres' }, 'condition', 'notes'],
         update: ['condition', 'sealOrCIB', 'notes'],
         add: {
-            title: 'Add a Game Copy',
-            success: name => `A copy of "${name}" has been added.`,
             fields: ['gameName', 'region', 'condition', 'sealOrCIB', 'notes']
         }
     },
-    gameNames: {                               // the catalog of game titles (add only for now)
+    gameNames: {
+        // the catalog of game titles
         title: 'Game Names', singular: 'Game Name', endpoint: '/games/gamenames', nameField: 'gameName',
         add: {
             arrays: true,                      // this route expects every value wrapped in an array
@@ -69,18 +74,18 @@ const ENTITY_DEFS = {
                 'upc', 'releaseDate', 'rating', 'series', 'genre', 'consoles']
         }
     },
-    consoles: {                                // physical consoles
+    consoles: {
+        // physical consoles
         title: 'Consoles', singular: 'Console', endpoint: '/consoles', nameField: 'modelName',
         columns: ['uid', 'modelName', 'region', 'condition', 'isModded', 'notes'],
         detail: ['uid', 'modelName', 'region', 'condition', { id: 'sealOrCIB', label: 'Seal / CIB' }, 'isModded', 'notes'],
         update: ['condition', 'sealOrCIB', 'notes', 'isModded'],
         add: {
-            title: 'Add a Console Copy',
-            success: name => `A copy of "${name}" has been added.`,
             fields: [{ id: 'modelName', label: 'Console Model' }, 'region', 'condition', 'sealOrCIB', 'isModded']
         }
     },
-    consoleModels: {                           // the catalog of console models (add only for now)
+    consoleModels: {
+        // the catalog of console models
         title: 'Console Models', singular: 'Console Model', endpoint: '/consoles/consolemodels', nameField: 'modelName',
         add: {
             arrays: true,
@@ -109,7 +114,6 @@ const ENTITIES = Object.fromEntries(Object.entries(ENTITY_DEFS).map(([type, d]) 
             nameField: d.nameField,
             title: a.title ?? `Add a ${d.singular}`,
             submitLabel: a.submitLabel ?? `Add ${d.singular}`,
-            success: a.success ?? (name => `${d.singular} "${name}" has been added.`),
             arrays: !!a.arrays,
             fields: resolve(a.fields).map(formField)
         };
